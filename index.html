@@ -143,7 +143,7 @@ footer{text-align:center;font-size:.8rem;color:var(--sub);padding:10px 0 24px}
       <label>スピード
         <select id="csSpd"><option value="1">ふつう</option><option value="2" selected>はやい</option><option value="0.5">ゆっくり</option></select></label>
     </div>
-    <p class="note" style="margin:6px 0 0">端末A〜Dが、それぞれの宛先に同時にデータを送ろうとします。2つの交換機のあいだの回線は<b>1本だけ</b>で、1秒に流せるのは<b>1つ分</b>のデータです。2つの方式で、回線の太さ（速さ）は同じです。データの量は、A＝8、B＝6、C＝4、D＝2です。</p>
+    <p class="note" style="margin:6px 0 0">端末A〜Dが、それぞれの宛先に同時にデータを送ろうとします。中継する機器（回線交換方式では<b>交換機</b>、パケット交換方式では<b>ルータ</b>）のあいだの回線は<b>1本だけ</b>で、1秒に流せるのは<b>1つ分</b>のデータです。2つの方式で、回線の太さ（速さ）は同じです。データの量は、A＝8、B＝6、C＝4、D＝2です。</p>
   </div>
 
   <div class="grid2">
@@ -213,7 +213,7 @@ footer{text-align:center;font-size:.8rem;color:var(--sub);padding:10px 0 24px}
         <select id="selMed"><option value="wired">有線LAN（イーサネット）</option><option value="wifi">無線LAN（IEEE 802.11）</option></select></label>
       <span class="note" style="align-self:end;color:#067a55;font-weight:bold">インターネット層（第2層）は、IPで固定</span>
     </div>
-    <p class="note" style="margin:6px 0 0">場面：Webサーバ（203.0.113.122）が、クライアント（192.168.12.1）へデータの1番目のパケット（5バイト）を送る。層の名前の下で選ぶか、下のアニメーションの「▼」が付いた層を押すと、プロトコルを切りかえられる。切りかえると、最初から自動で流れる。どの層のヘッダだけが変わるか確かめよう。</p>
+    <p class="note" style="margin:6px 0 0">場面：Webサーバ（203.0.113.122）が、クライアント（192.168.12.1）へデータの1番目のパケット（5バイト）を送る。<br>※ 192.168.○.○ は家庭や学校のLANの中だけで使う<b>プライベートIPアドレス</b>です。実際には、LANの出入り口のルータが<b>グローバルIPアドレス</b>との変換（NAT）をしてから届けます。この教材では簡単にするため省略しています。<br>層の名前の下で選ぶか、下のアニメーションの「▼」が付いた層を押すと、プロトコルを切りかえられる。切りかえると、最初から自動で流れる。どの層のヘッダだけが変わるか確かめよう。</p>
   </div>
 
   <div class="card">
@@ -360,7 +360,8 @@ function el(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.s
 function pts(i,r){return [[X0,YS[i]],[XX,RY[r]],[RX,RY[r]],[YY,RY[r]],[X3,YS[i]]];}
 function posAt(i,r,p){const P=pts(i,r);const L=[];let tot=0;for(let k=0;k<4;k++){const d=Math.hypot(P[k+1][0]-P[k][0],P[k+1][1]-P[k][1]);L.push(d);tot+=d;}
   let d=p*tot,k=0;while(k<3&&d>L[k]){d-=L[k];k++;}const f=Math.min(1,d/L[k]);return [P[k][0]+(P[k+1][0]-P[k][0])*f,P[k][1]+(P[k+1][1]-P[k][1])*f];}
-function mk(host){
+function mk(host,mode){
+  const hub=mode==='C'?'交換機':'ルータ';   // 回線交換の網の中継機器は交換機、パケット交換（インターネット）はルータ
   const svg=el('svg',{viewBox:'0 0 900 296'});
   const lt=[],ld=[],lm=[[],[]],mlab=[];
   TM.forEach((t,i)=>{
@@ -374,8 +375,8 @@ function mk(host){
     const ml=el('text',{x:RX+34,y:r===0?MY-20:MY+34,'font-size':15,'font-weight':'bold',fill:'#b91c1c'},'');svg.appendChild(ml);mlab.push(ml);
   });
   svg.appendChild(el('circle',{cx:RX,cy:MY,r:26,fill:'#64748b'}));
-  svg.appendChild(el('text',{x:RX,y:MY+5,'text-anchor':'middle','font-size':13,fill:'#fff'},'ルータ'));
-  [XX,YY].forEach(x=>{svg.appendChild(el('circle',{cx:x,cy:MY,r:30,fill:'#1e3a8a'}));svg.appendChild(el('text',{x:x,y:MY+5,'text-anchor':'middle','font-size':14,fill:'#fff'},'交換機'));});
+  svg.appendChild(el('text',{x:RX,y:MY+5,'text-anchor':'middle','font-size':13,fill:'#fff'},hub));
+  [XX,YY].forEach(x=>{svg.appendChild(el('circle',{cx:x,cy:MY,r:30,fill:'#1e3a8a'}));svg.appendChild(el('text',{x:x,y:MY+5,'text-anchor':'middle','font-size':14,fill:'#fff'},hub));});
   const bad=[];
   TM.forEach((t,i)=>{
     svg.appendChild(el('rect',{x:20,y:YS[i]-20,width:100,height:40,rx:8,fill:'#fff',stroke:t.c,'stroke-width':3}));
@@ -449,7 +450,7 @@ function compare(){
   document.getElementById('cmpTx').innerHTML=`回線交換方式では、先につないだ端末が回線を占有している間、ほかの端末は<b>話し中で待つしかない</b>。パケット交換方式は、パケットに分けて1本の回線を共用するので、<b>4台がいっしょに進む</b>。短いデータの端末Dは、回線交換方式では<b>${fc[3]}秒</b>、パケット交換方式では<b>${fp[3]}秒</b>で終わった。<br>※回線の太さ（速さ）は、どちらの方式も同じ（1秒に1つ分）。違いは、「占有するか、パケットに分けて共用するか」だけ。`;
 }
 function reset(){clearInterval(timer);timer=null;pk.forEach(o=>o.g.remove());pk=[];
-  V.C=mk(document.getElementById('cvC'));V.P=mk(document.getElementById('cvP'));
+  V.C=mk(document.getElementById('cvC'),'C');V.P=mk(document.getElementById('cvP'),'P');
   tbl(document.getElementById('tbC'));tbl(document.getElementById('tbP'));
   simC=fresh('C');simP=fresh('P');document.getElementById('stC').textContent='「送る」ボタンを押そう';document.getElementById('stP').textContent='「送る」ボタンを押そう';
   document.getElementById('cmpCard').style.display='none';document.getElementById('csGo').disabled=false;}
@@ -692,7 +693,7 @@ function stats(){if(!S.pk)return;$('#stats').innerHTML=
   `<span class="stat">パケット数：${S.total}</span><span class="stat">送った回数（再送ふくむ）：${S.sent}</span><span class="stat">失われた：${S.lost}</span>`+
   (S.tcp?`<span class="stat">返事（ACK）：${S.ackN||0}</span><span class="stat">再送：${S.re}</span>`:`<span class="stat">ヘッダの番号：なし／返事（ACK）：なし</span>`)+(S.time?`<span class="stat">かかった時間：${S.time}秒</span>`:'');}
 function pkHtml(p,showSeq,cls,dataOverride){
-  const h=(showSeq?`No.${p.seq}/${S.total}<br>`:'')+`宛先 ${CLI_IP}<br>送信元 ${SRV_IP}`;
+  const h=(showSeq?`No.${p.seq}<br>`:'')+`宛先 ${CLI_IP}<br>送信元 ${SRV_IP}`;
   return `<span class="pk ${cls||''}"><span class="h">${h}</span><span class="d">${esc(dataOverride!=null?dataOverride:p.data)}</span></span>`;}
 function renderSend(){$('#sendBox').innerHTML=S.pk.map(p=>pkHtml(p,S.tcp,S.tcp&&p.acked?'ok':'')).join('')+
   (S.tcp?'<div class="note">緑＝ACKが返ってきた（届いたことを確認できた）パケット</div>':'<div class="note">約束なしでは、ヘッダに番号がない。送りっぱなしで確認もしない</div>');}
